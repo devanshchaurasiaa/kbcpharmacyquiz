@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KBC: Hypertension Edition (Pharmacy Special)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --kbc-navy: #07091e;
+            --kbc-purple: #1b0f47;
+            --kbc-royal: #2d1875;
+            --kbc-gold: #f5b942;
+            --kbc-gold-light: #ffe08a;
+            --kbc-gold-dark: #b37c16;
+            --kbc-amber: #f97316;
+            --kbc-green: #16a34a;
+            --kbc-red: #dc2626;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 35% 40%, #241363 0%, #0d0c2b 55%, #050614 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* KBC Stage Spotlight Beams */
+        .stage-beams {
+            background-image: 
+                radial-gradient(ellipse at 50% 0%, rgba(245, 185, 66, 0.14) 0%, transparent 60%),
+                repeating-conic-gradient(from 0deg at 50% -10%, rgba(139, 92, 246, 0.05) 0deg 10deg, transparent 10deg 20deg);
+        }
+
+        /* Hexagonal KBC Question & Option Containers */
+        .kbc-hex-outer {
+            position: relative;
+            background: linear-gradient(90deg, #9a6715 0%, #fde08d 25%, #d49627 50%, #fde08d 75%, #9a6715 100%);
+            padding: 2.5px;
+            clip-path: polygon(24px 0%, calc(100% - 24px) 0%, 100% 50%, calc(100% - 24px) 100%, 24px 100%, 0% 50%);
+            transition: all 0.25s ease;
+        }
+
+        .kbc-hex-inner {
+            background: linear-gradient(180deg, #171042 0%, #0c0826 50%, #160f3d 100%);
+            clip-path: polygon(23px 0%, calc(100% - 23px) 0%, 100% 50%, calc(100% - 23px) 100%, 23px 100%, 0% 50%);
+            width: 100%;
+            height: 100%;
+            transition: background 0.3s ease;
+        }
+
+        .option-btn:not(:disabled):hover .kbc-hex-outer {
+            background: linear-gradient(90deg, #f5b942, #ffffff, #f5b942);
+            transform: scale(1.012);
+            filter: drop-shadow(0 0 10px rgba(245, 185, 66, 0.5));
+        }
+
+        .option-btn:not(:disabled):hover .kbc-hex-inner {
+            background: linear-gradient(180deg, #2b1d75 0%, #18104a 100%);
+        }
+
+        /* Option States: Locked (Amber), Correct (Green), Wrong (Red) */
+        .state-locked .kbc-hex-outer {
+            background: linear-gradient(90deg, #ffedd5, #fb923c, #ffedd5) !important;
+            filter: drop-shadow(0 0 14px rgba(249, 115, 22, 0.85));
+        }
+        .state-locked .kbc-hex-inner {
+            background: linear-gradient(180deg, #ea580c 0%, #9a3412 100%) !important;
+        }
+
+        .state-correct .kbc-hex-outer {
+            background: linear-gradient(90deg, #dcfce7, #4ade80, #dcfce7) !important;
+            filter: drop-shadow(0 0 16px rgba(34, 197, 94, 0.9));
+        }
+        .state-correct .kbc-hex-inner {
+            background: linear-gradient(180deg, #16a34a 0%, #14532d 100%) !important;
+            animation: pulseSuccess 0.6s ease-in-out 2;
+        }
+
+        .state-wrong .kbc-hex-outer {
+            background: linear-gradient(90deg, #fee2e2, #f87171, #fee2e2) !important;
+            filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.8));
+        }
+        .state-wrong .kbc-hex-inner {
+            background: linear-gradient(180deg, #dc2626 0%, #7f1d1d 100%) !important;
+        }
+
+        .state-eliminated {
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        @keyframes pulseSuccess {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.35); }
+        }
+
+        /* Horizontal Gold Connector Lines */
+        .gold-line {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #f5b942, transparent);
+        }
+
+        /* Custom Scrollbar for Money Ladder */
+        .ladder-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .ladder-scroll::-webkit-scrollbar-track {
+            background: rgba(10, 12, 35, 0.6);
+        }
+        .ladder-scroll::-webkit-scrollbar-thumb {
+            background: #b37c16;
+            border-radius: 4px;
+        }
+
+        /* Lifeline Pill Glow */
+        .lifeline-btn {
+            background: radial-gradient(circle at 50% 30%, #2e1d7a, #120b38);
+            border: 2px solid #eab308;
+            box-shadow: 0 0 12px rgba(234, 179, 8, 0.35), inset 0 0 8px rgba(255, 255, 255, 0.15);
+            transition: all 0.2s ease;
+        }
+        .lifeline-btn:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.7);
+            border-color: #fef08a;
+        }
+        .lifeline-used {
+            opacity: 0.35;
+            filter: grayscale(100%);
+            cursor: not-allowed;
+            position: relative;
+        }
+        .lifeline-used::after {
+            content: "✕";
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ef4444;
+            font-size: 1.75rem;
+            font-weight: 900;
+            text-shadow: 0 0 6px #000;
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col stage-beams">
+
+    <!-- START OVERLAY / SPLASH SCREEN -->
+    <div id="start-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#06071a]/95 backdrop-blur-md p-4">
+        <div class="max-w-2xl w-full bg-gradient-to-b from-[#1c114d] to-[#0c0826] border-2 border-amber-400/70 rounded-3xl p-6 sm:p-10 text-center shadow-[0_0_50px_rgba(245,185,66,0.25)]">
+            <div class="w-24 h-24 mx-auto mb-5 rounded-full bg-gradient-to-tr from-amber-600 via-yellow-300 to-amber-500 p-1 shadow-[0_0_30px_rgba(245,185,66,0.6)] flex items-center justify-center">
+                <div class="w-full h-full rounded-full bg-[#130c38] flex flex-col items-center justify-center border border-amber-300/50">
+                    <span class="text-xs font-bold tracking-widest text-amber-300">Rx</span>
+                    <span class="font-cinzel text-xl font-extrabold text-white leading-none">KBC</span>
+                    <span class="text-[10px] tracking-wider text-amber-400 mt-0.5">HTN</span>
+                </div>
+            </div>
+            <p class="text-amber-300 text-xs sm:text-sm font-bold tracking-[0.25em] uppercase mb-2">Interactive Clinical Pharmacy Quiz</p>
+            <h1 class="font-cinzel text-3xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200 mb-3">
+                KAUN BANEGA CROREPATI
+            </h1>
+            <h2 class="text-lg sm:text-xl font-semibold text-indigo-200 mb-6">
+                Hypertension Edition • 30 High-Yield Questions • ₹7 Crore Ladder
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left mb-8 text-xs sm:text-sm">
+                <div class="bg-indigo-950/80 border border-indigo-500/30 rounded-xl p-3">
+                    <div class="text-amber-400 font-bold mb-1">Round 1 (Q1–Q10)</div>
+                    <div class="text-slate-300">Foundations, Measurement & 2025 Guidelines • Padav: ₹3,20,000</div>
+                </div>
+                <div class="bg-indigo-950/80 border border-indigo-500/30 rounded-xl p-3">
+                    <div class="text-amber-400 font-bold mb-1">Round 2 (Q11–Q20)</div>
+                    <div class="text-slate-300">Pathophysiology, ADRs & Organ Damage • Padav: ₹70,00,000</div>
+                </div>
+                <div class="bg-indigo-950/80 border border-indigo-500/30 rounded-xl p-3">
+                    <div class="text-amber-400 font-bold mb-1">Round 3 (Q21–Q30)</div>
+                    <div class="text-slate-300">Advanced Pharmacology & Emergencies • Grand Prize: ₹7 Crore</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="startGame()" class="px-8 py-4 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-extrabold text-base sm:text-lg tracking-wide shadow-[0_0_25px_rgba(245,185,66,0.6)] hover:scale-105 transition transform cursor-pointer">
+                    HOT SEAT PAR AAYIYE (START GAME)
+                </button>
+                <button onclick="exportStudyGuide()" class="px-6 py-4 rounded-full bg-indigo-900/80 hover:bg-indigo-800 border border-amber-400/50 text-amber-200 font-semibold text-sm transition cursor-pointer">
+                    Download 30-Q Study Sheet
+                </button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-4">Includes built-in Web Audio synth effects & post-question Clinical Pearls for live lecture presentation.</p>
+        </div>
+    </div>
+
+    <!-- MAIN BROADCAST INTERFACE -->
+    <div class="flex-1 flex flex-col lg:flex-row max-w-[1600px] w-full mx-auto h-full overflow-hidden">
+
+        <!-- LEFT / CENTER MAIN STAGE -->
+        <div class="flex-1 flex flex-col justify-between p-3 sm:p-5 lg:p-6 overflow-y-auto lg:overflow-hidden">
+
+            <!-- TOP HEADER BAR -->
+            <header class="flex flex-wrap items-center justify-between gap-3 bg-[#100b33]/90 border border-amber-500/30 rounded-2xl px-4 py-2.5 shadow-lg">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-amber-600 to-yellow-300 p-0.5 flex-shrink-0">
+                        <div class="w-full h-full rounded-full bg-[#130c38] flex flex-col items-center justify-center">
+                            <span class="font-cinzel text-xs font-extrabold text-amber-300 leading-none">KBC</span>
+                            <span class="text-[9px] text-white font-bold">Rx</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-cinzel text-base sm:text-lg font-bold text-amber-300 tracking-wide">
+                                KBC: HYPERTENSION EDITION
+                            </h1>
+                            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/40 rounded-full">
+                                Pharmacy Special
+                            </span>
+                        </div>
+                        <p id="round-subtitle" class="text-xs text-indigo-200 font-medium">
+                            Round 1: Foundations, Measurement & Guidelines (30s Timer)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- LIFELINES BAR -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="lifeline-5050" onclick="useFiftyFifty()" title="50:50 - Eliminate two wrong options" class="lifeline-btn px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold text-amber-300 tracking-wider cursor-pointer">
+                        50:50
+                    </button>
+                    <button id="lifeline-poll" onclick="useAudiencePoll()" title="Class Poll - Live Audience Voting Chart" class="lifeline-btn px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        <span class="hidden sm:inline">Class Poll</span>
+                    </button>
+                    <button id="lifeline-pharmd" onclick="useAskPharmD()" title="Ask a Senior PharmD - Clinical Hint" class="lifeline-btn px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                        <span class="hidden sm:inline">Ask PharmD</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- CENTER STAGE: PRIZE BADGE + CIRCULAR TIMER + QUESTION + 2x2 OPTIONS -->
+            <main class="my-auto py-2 flex flex-col items-center justify-center w-full">
+
+                <!-- CURRENT QUESTION PRIZE & CIRCULAR TIMER -->
+                <div class="w-full max-w-4xl flex items-center justify-between px-4 mb-2">
+                    <div class="bg-[#150e42]/90 border border-amber-400/40 rounded-full px-4 py-1.5 flex items-center gap-2">
+                        <span class="text-xs text-slate-300 uppercase tracking-wider font-semibold">Question</span>
+                        <span id="q-counter" class="text-sm sm:text-base font-extrabold text-amber-300">1 / 30</span>
+                        <span id="padav-badge" class="hidden ml-1 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase">
+                            PADAV (SAFE HAVEN)
+                        </span>
+                    </div>
+
+                    <!-- CIRCULAR COUNTDOWN CLOCK -->
+                    <div class="relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 80 80">
+                            <circle cx="40" cy="40" r="34" fill="#0b0824" stroke="#2d1f6b" stroke-width="6"></circle>
+                            <circle id="timer-ring" cx="40" cy="40" r="34" fill="transparent" stroke="#f5b942" stroke-width="6" stroke-dasharray="213.6" stroke-dashoffset="0" stroke-linecap="round" class="transition-all duration-500"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="timer-text" class="text-lg sm:text-xl font-extrabold text-white leading-none">30</span>
+                            <span class="text-[9px] text-amber-300 uppercase tracking-wider mt-0.5">SEC</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#150e42]/90 border border-amber-400/40 rounded-full px-4 py-1.5 flex items-center gap-2">
+                        <span class="text-xs text-slate-300 uppercase tracking-wider font-semibold">For</span>
+                        <span id="q-prize" class="text-sm sm:text-base font-extrabold text-amber-300">₹1,000</span>
+                    </div>
+                </div>
+
+                <!-- QUESTION HEXAGONAL BOX -->
+                <div class="w-full flex items-center justify-center my-2">
+                    <div class="hidden sm:block flex-1 gold-line"></div>
+                    <div class="w-full max-w-4xl kbc-hex-outer shadow-[0_0_30px_rgba(245,185,66,0.2)]">
+                        <div class="kbc-hex-inner px-8 sm:px-12 py-5 sm:py-6 flex items-center justify-center text-center min-h-[104px] sm:min-h-[120px]">
+                            <h2 id="question-text" class="text-base sm:text-xl lg:text-[22px] font-semibold leading-snug text-white">
+                                Loading question...
+                            </h2>
+                        </div>
+                    </div>
+                    <div class="hidden sm:block flex-1 gold-line"></div>
+                </div>
+
+                <!-- 2x2 OPTIONS HEXAGONAL GRID -->
+                <div class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mt-2 px-1">
+                    <!-- Option A -->
+                    <button id="opt-btn-0" onclick="selectOption(0)" class="option-btn w-full text-left cursor-pointer focus:outline-none">
+                        <div class="kbc-hex-outer">
+                            <div class="kbc-hex-inner px-7 sm:px-9 py-3.5 sm:py-4 flex items-center gap-3 min-h-[64px]">
+                                <span class="text-amber-400 font-extrabold text-base sm:text-lg">A:</span>
+                                <span id="opt-text-0" class="text-sm sm:text-base font-medium text-white leading-tight">Option A</span>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Option B -->
+                    <button id="opt-btn-1" onclick="selectOption(1)" class="option-btn w-full text-left cursor-pointer focus:outline-none">
+                        <div class="kbc-hex-outer">
+                            <div class="kbc-hex-inner px-7 sm:px-9 py-3.5 sm:py-4 flex items-center gap-3 min-h-[64px]">
+                                <span class="text-amber-400 font-extrabold text-base sm:text-lg">B:</span>
+                                <span id="opt-text-1" class="text-sm sm:text-base font-medium text-white leading-tight">Option B</span>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Option C -->
+                    <button id="opt-btn-2" onclick="selectOption(2)" class="option-btn w-full text-left cursor-pointer focus:outline-none">
+                        <div class="kbc-hex-outer">
+                            <div class="kbc-hex-inner px-7 sm:px-9 py-3.5 sm:py-4 flex items-center gap-3 min-h-[64px]">
+                                <span class="text-amber-400 font-extrabold text-base sm:text-lg">C:</span>
+                                <span id="opt-text-2" class="text-sm sm:text-base font-medium text-white leading-tight">Option C</span>
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Option D -->
+                    <button id="opt-btn-3" onclick="selectOption(3)" class="option-btn w-full text-left cursor-pointer focus:outline-none">
+                        <div class="kbc-hex-outer">
+                            <div class="kbc-hex-inner px-7 sm:px-9 py-3.5 sm:py-4 flex items-center gap-3 min-h-[64px]">
+                                <span class="text-amber-400 font-extrabold text-base sm:text-lg">D:</span>
+                                <span id="opt-text-3" class="text-sm sm:text-base font-medium text-white leading-tight">Option D</span>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- LOCK STATUS BANNER -->
+                <div id="status-banner" class="h-7 mt-2 flex items-center justify-center">
+                    <span id="status-text" class="text-xs sm:text-sm font-bold tracking-widest uppercase text-amber-300/90">
+                        Select an option to lock your answer
+                    </span>
+                </div>
+            </main>
+
+            <!-- BOTTOM PRESENTER / HOST CONTROL BAR -->
+            <footer class="bg-[#0c0826]/95 border border-indigo-500/30 rounded-2xl px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-1 rounded bg-indigo-900/80 text-amber-300 font-bold tracking-wider uppercase text-[10px]">
+                        Host Controls
+                    </span>
+                    <button id="sound-toggle-btn" onclick="toggleMute()" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-medium flex items-center gap-1.5 cursor-pointer transition">
+                        <span id="sound-icon">🔊</span>
+                        <span id="sound-label">Sound ON</span>
+                    </button>
+                    <button onclick="openPearlModal(true)" class="px-3 py-1.5 rounded-lg bg-indigo-900/70 hover:bg-indigo-800 text-indigo-200 font-medium cursor-pointer transition" title="View Clinical Pearl for current question">
+                        📖 Clinical Note
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <label for="jump-select" class="text-slate-400 hidden sm:inline">Jump:</label>
+                    <select id="jump-select" onchange="jumpToQuestion(this.value)" class="bg-slate-900 border border-indigo-500/40 text-amber-200 rounded-lg px-2 py-1.5 text-xs font-semibold focus:outline-none cursor-pointer">
+                        <!-- Populated via JS -->
+                    </select>
+
+                    <button onclick="quitGame()" class="px-3 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/40 border border-amber-500/50 text-amber-300 font-semibold cursor-pointer transition">
+                        Walk Away (Quit)
+                    </button>
+
+                    <button onclick="resetGame()" class="px-3 py-1.5 rounded-lg bg-rose-900/40 hover:bg-rose-800/60 border border-rose-500/40 text-rose-200 font-semibold cursor-pointer transition">
+                        Reset
+                    </button>
+                </div>
+            </footer>
+        </div>
+
+        <!-- RIGHT SIDEBAR: 30-STEP MONEY LADDER -->
+        <aside class="w-full lg:w-80 xl:w-96 bg-[#090720]/95 border-t lg:border-t-0 lg:border-l border-amber-500/30 flex flex-col h-64 lg:h-full">
+            <div class="px-4 py-3 border-b border-amber-500/25 bg-[#120d3b] flex items-center justify-between">
+                <div>
+                    <h3 class="font-cinzel text-sm font-bold text-amber-300 tracking-wider">PRIZE LADDER</h3>
+                    <p class="text-[11px] text-slate-400">Safe Havens: Q10 • Q20 • Q30</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-[10px] text-slate-400 uppercase">Guaranteed</div>
+                    <div id="guaranteed-prize" class="text-xs font-extrabold text-emerald-400">₹0</div>
+                </div>
+            </div>
+
+            <div id="money-ladder" class="flex-1 overflow-y-auto ladder-scroll p-2 space-y-1">
+                <!-- 30 rungs populated dynamically from Q30 down to Q1 -->
+            </div>
+        </aside>
+    </div>
+
+    <!-- MODAL 1: PHARMACIST'S CLINICAL PEARL (POST-ANSWER TEACHING SLIDE) -->
+    <div id="pearl-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="max-w-2xl w-full bg-gradient-to-b from-[#1a1147] to-[#0b0824] border-2 border-amber-400 rounded-3xl p-6 sm:p-8 shadow-[0_0_45px_rgba(245,185,66,0.35)] transform transition-all">
+            <div class="flex items-center justify-between border-b border-amber-500/30 pb-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span id="pearl-status-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400">
+                        CORRECT ANSWER!
+                    </span>
+                    <span id="pearl-q-tag" class="text-xs font-bold text-amber-300">Q1 • ₹1,000</span>
+                </div>
+                <span class="text-xs font-semibold text-indigo-300">Pharmacist's Clinical Pearl</span>
+            </div>
+
+            <div class="mb-4">
+                <div class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">Correct Clinical Answer:</div>
+                <div id="pearl-correct-answer" class="text-base sm:text-lg font-bold text-emerald-300 bg-emerald-950/50 border border-emerald-500/30 rounded-xl px-4 py-2.5">
+                    Option text
+                </div>
+            </div>
+
+            <div class="space-y-3 text-sm sm:text-base text-slate-200 leading-relaxed bg-[#120c36] border border-indigo-500/30 rounded-2xl p-4 sm:p-5">
+                <div>
+                    <span class="text-amber-300 font-bold">Mechanism & Guideline Rationale: </span>
+                    <span id="pearl-explanation">Explanation goes here.</span>
+                </div>
+                <div class="pt-2 border-t border-indigo-500/20 text-xs sm:text-sm text-indigo-200">
+                    <span class="text-rose-300 font-bold">Why Distractors Are Incorrect: </span>
+                    <span id="pearl-distractors">Distractor analysis goes here.</span>
+                </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <div id="pearl-winnings-note" class="text-xs sm:text-sm font-semibold text-amber-300">
+                    Current Winnings: ₹1,000
+                </div>
+                <button id="pearl-action-btn" onclick="handlePearlContinue()" class="px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg hover:scale-105 transition cursor-pointer">
+                    Next Question →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: CLASS POLL (AUDIENCE POLL BAR CHART) -->
+    <div id="poll-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="max-w-md w-full bg-gradient-to-b from-[#1c124f] to-[#0b0824] border-2 border-amber-400 rounded-3xl p-6 text-center shadow-2xl">
+            <h3 class="font-cinzel text-xl font-bold text-amber-300 mb-1">CLASS POLL RESULTS</h3>
+            <p class="text-xs text-indigo-200 mb-6">Live Pharmacy Audience Voting Distribution</p>
+
+            <div class="grid grid-cols-4 gap-4 items-end h-48 px-4 pt-6 pb-2 bg-[#08061c] rounded-2xl border border-indigo-500/30">
+                <div class="flex flex-col items-center h-full justify-end">
+                    <span id="poll-pct-0" class="text-xs font-extrabold text-amber-300 mb-1">0%</span>
+                    <div id="poll-bar-0" class="w-full bg-gradient-to-t from-amber-600 to-yellow-300 rounded-t-lg transition-all duration-700" style="height: 0%"></div>
+                    <span class="mt-2 font-bold text-sm text-white">A</span>
+                </div>
+                <div class="flex flex-col items-center h-full justify-end">
+                    <span id="poll-pct-1" class="text-xs font-extrabold text-amber-300 mb-1">0%</span>
+                    <div id="poll-bar-1" class="w-full bg-gradient-to-t from-amber-600 to-yellow-300 rounded-t-lg transition-all duration-700" style="height: 0%"></div>
+                    <span class="mt-2 font-bold text-sm text-white">B</span>
+                </div>
+                <div class="flex flex-col items-center h-full justify-end">
+                    <span id="poll-pct-2" class="text-xs font-extrabold text-amber-300 mb-1">0%</span>
+                    <div id="poll-bar-2" class="w-full bg-gradient-to-t from-amber-600 to-yellow-300 rounded-t-lg transition-all duration-700" style="height: 0%"></div>
+                    <span class="mt-2 font-bold text-sm text-white">C</span>
+                </div>
+                <div class="flex flex-col items-center h-full justify-end">
+                    <span id="poll-pct-3" class="text-xs font-extrabold text-amber-300 mb-1">0%</span>
+                    <div id="poll-bar-3" class="w-full bg-gradient-to-t from-amber-600 to-yellow-300 rounded-t-lg transition-all duration-700" style="height: 0%"></div>
+                    <span class="mt-2 font-bold text-sm text-white">D</span>
+                </div>
+            </div>
+
+            <button onclick="closeModal('poll-modal')" class="mt-6 px-6 py-2.5 rounded-full bg-amber-400 text-slate-950 font-extrabold text-sm hover:bg-amber-300 cursor-pointer">
+                Return to Question
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 3: ASK A SENIOR PHARMD -->
+    <div id="pharmd-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="max-w-lg w-full bg-gradient-to-b from-[#1c124f] to-[#0b0824] border-2 border-amber-400 rounded-3xl p-6 shadow-2xl">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-full bg-amber-400/20 border border-amber-400 flex items-center justify-center text-2xl">
+                    🩺
+                </div>
+                <div>
+                    <h3 class="font-cinzel text-lg font-bold text-amber-300">SENIOR PHARMD CONSULT</h3>
+                    <p class="text-xs text-indigo-200">Cardiology Clinical Pharmacist • On Call</p>
+                </div>
+            </div>
+            <div class="bg-[#090720] border border-indigo-500/40 rounded-2xl p-4 text-sm sm:text-base text-slate-100 italic leading-relaxed">
+                "<span id="pharmd-hint-text">Clinical hint loading...</span>"
+            </div>
+            <div class="mt-5 text-right">
+                <button onclick="closeModal('pharmd-modal')" class="px-6 py-2.5 rounded-full bg-amber-400 text-slate-950 font-extrabold text-sm hover:bg-amber-300 cursor-pointer">
+                    Thank You, Doctor
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: END OF GAME / SUMMARY CHEQUE -->
+    <div id="gameover-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-4">
+        <div class="max-w-xl w-full bg-gradient-to-b from-[#21145c] to-[#090720] border-2 border-amber-400 rounded-3xl p-6 sm:p-8 text-center shadow-[0_0_50px_rgba(245,185,66,0.4)]">
+            <div id="end-icon" class="text-5xl mb-3">🏆</div>
+            <h2 id="end-title" class="font-cinzel text-2xl sm:text-3xl font-extrabold text-amber-300 mb-2">
+                ADBHUT! CONGRATULATIONS!
+            </h2>
+            <p id="end-subtitle" class="text-sm text-indigo-200 mb-6">
+                You completed the KBC Hypertension Pharmacy Challenge.
+            </p>
+
+            <!-- KBC DIGITAL CHEQUE -->
+            <div class="bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 text-slate-900 rounded-2xl p-5 border-4 border-amber-500 shadow-inner mb-6 text-left">
+                <div class="flex justify-between items-center border-b border-amber-400 pb-2 mb-3">
+                    <span class="font-cinzel font-extrabold text-xs sm:text-sm text-indigo-950">KBC PHARMACY CLINICAL BANK</span>
+                    <span class="text-[11px] font-bold text-amber-800">DATE: 2025/2026 EDITION</span>
+                </div>
+                <div class="text-xs text-slate-600 uppercase font-bold">Pay To The Order Of:</div>
+                <div class="font-cinzel text-lg font-bold text-indigo-950 border-b border-slate-400 pb-1 mb-3">
+                    Clinical Pharmacy Presenter / Contestant
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase text-slate-600">Total Prize Won:</span>
+                    <span id="final-cheque-amount" class="text-2xl sm:text-3xl font-black text-emerald-700">₹0</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="resetGame()" class="px-6 py-3 rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold text-sm hover:scale-105 transition cursor-pointer">
+                    Play Again
+                </button>
+                <button onclick="exportStudyGuide()" class="px-6 py-3 rounded-full bg-indigo-900 hover:bg-indigo-800 border border-amber-400/50 text-amber-200 font-bold text-sm cursor-pointer">
+                    Export 30-Question Study Guide
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. 30 HIGH-YIELD CLINICAL PHARMACY HYPERTENSION QUESTIONS (ACC/AHA & IGH-V)
+        // =========================================================================
+        const QUESTIONS = [
+            // ROUND 1: Q1 - Q10 (Foundations, Measurement & Guidelines - 30s Timer)
+            {
+                q: "According to the ACC/AHA Hypertension Guidelines, what defines 'Normal' blood pressure in adults?",
+                options: [
+                    "SBP <120 mmHg and DBP <80 mmHg",
+                    "SBP <130 mmHg and DBP <85 mmHg",
+                    "SBP 120–129 mmHg and DBP <80 mmHg",
+                    "SBP <140 mmHg and DBP <90 mmHg"
+                ],
+                answer: 0,
+                prize: "₹1,000",
+                safe: false,
+                hint: "Think of the strictest baseline threshold before even 'Elevated' blood pressure begins.",
+                pearl: "Normal blood pressure is strictly defined as Systolic BP <120 mmHg AND Diastolic BP <80 mmHg. Values of 120–129/<80 mmHg are classified as 'Elevated BP'.",
+                distractors: "<130/<85 is older European/WHO normal-high cutoffs; 120–129/<80 is Elevated BP; <140/<90 is the traditional threshold for diagnosing hypertension in older guidelines."
+            },
+            {
+                q: "Under ACC/AHA guidelines, what blood pressure range classifies an adult patient as having Stage 1 Hypertension?",
+                options: [
+                    "SBP 120–129 mmHg or DBP <80 mmHg",
+                    "SBP 130–139 mmHg or DBP 80–89 mmHg",
+                    "SBP ≥140 mmHg or DBP ≥90 mmHg",
+                    "SBP >180 mmHg or DBP >120 mmHg"
+                ],
+                answer: 1,
+                prize: "₹2,000",
+                safe: false,
+                hint: "The 2017 and 2025 ACC/AHA guidelines lowered the Stage 1 threshold by 10 mmHg compared to JNC 7.",
+                pearl: "Stage 1 Hypertension is defined as SBP 130–139 mmHg OR DBP 80–89 mmHg. Pharmacotherapy is initiated here if clinical CVD exists or 10-year PREVENT risk is ≥7.5%.",
+                distractors: "120–129/<80 is Elevated BP; ≥140/≥90 is Stage 2 Hypertension; >180/>120 is Severe Hypertension / Hypertensive Crisis."
+            },
+            {
+                q: "For accurate auscultatory or oscillometric office BP measurement, what should the cuff bladder width and length be relative to mid-arm circumference?",
+                options: [
+                    "Width 20% and length 50% of arm circumference",
+                    "Width 40% and length 80% of arm circumference",
+                    "Width 60% and length 100% of arm circumference",
+                    "Width 80% and length 40% of arm circumference"
+                ],
+                answer: 1,
+                prize: "₹3,000",
+                safe: false,
+                hint: "Using a cuff that is too small ('undercuffing') falsely elevates systolic readings by 10–40 mmHg.",
+                pearl: "Standard cuff sizing requires a bladder width of at least 40% and a length encircling at least 80% of the patient's upper arm circumference.",
+                distractors: "20%/50% is dangerously small and causes severe pseudo-hypertension; 60%/100% is oversized and underestimates BP; 80% width / 40% length reverses the dimensions."
+            },
+            {
+                q: "Among non-pharmacological lifestyle interventions, which dietary approach produces the largest systolic BP reduction (~11 mmHg) in hypertensive adults?",
+                options: [
+                    "Ketogenic high-fat, low-carbohydrate diet",
+                    "DASH diet paired with potassium-enriched salt substitutes",
+                    "Strict gluten-free and lactose-free diet",
+                    "Intermittent fasting without sodium restriction"
+                ],
+                answer: 1,
+                prize: "₹5,000",
+                safe: false,
+                hint: "This diet emphasizes fruits, vegetables, whole grains, low-fat dairy, and high potassium-to-sodium ratio.",
+                pearl: "The DASH (Dietary Approaches to Stop Hypertension) diet lowers SBP by ~8–11 mmHg, and the 2025 ACC/AHA guideline highlights potassium-enriched salt substitutes (e.g., 75% NaCl / 25% KCl) in patients without CKD/hyperkalemia risk.",
+                distractors: "Keto, gluten-free, and intermittent fasting lack robust randomized trial evidence for primary BP reduction compared to DASH + sodium reduction."
+            },
+            {
+                q: "What is the minimum duration a patient should sit quietly with back supported and feet flat on the floor before recording an office BP reading?",
+                options: [
+                    "1 minute",
+                    "2 minutes",
+                    "5 minutes",
+                    "15 minutes"
+                ],
+                answer: 2,
+                prize: "₹10,000",
+                safe: false,
+                hint: "Walking into the clinic and immediately inflating the cuff transiently elevates systolic pressure.",
+                pearl: "Guidelines mandate at least 5 minutes of quiet seated rest, empty bladder, no caffeine/exercise/smoking for 30 minutes prior, and arm supported at heart level.",
+                distractors: "1–2 minutes is insufficient for hemodynamic stabilization after walking; 15 minutes is impractical for routine outpatient clinics."
+            },
+            {
+                q: "A 45-year-old pharmacist has office BP readings averaging 144/92 mmHg, but her 24-hour Ambulatory BP Monitoring (ABPM) average is 118/74 mmHg. What is this condition?",
+                options: [
+                    "Masked Hypertension",
+                    "White Coat Hypertension",
+                    "Pseudoresistant Hypertension",
+                    "Orthostatic Hypertension"
+                ],
+                answer: 1,
+                prize: "₹20,000",
+                safe: false,
+                hint: "The blood pressure spikes only in the clinical environment due to adrenergic arousal.",
+                pearl: "White Coat Hypertension is untreated office BP ≥130/80 mmHg with normal out-of-office ABPM/HBPM (<130/80 mmHg). It is managed with lifestyle modification and annual ABPM monitoring rather than immediate drugs.",
+                distractors: "Masked Hypertension is the exact opposite (normal office BP, elevated home/ABPM BP); Pseudoresistant HTN applies to treated patients on ≥3 drugs."
+            },
+            {
+                q: "In the updated 2025 ACC/AHA Hypertension Guideline, which cardiovascular risk equation replaced the 2013 Pooled Cohort Equations (PCE) to guide Stage 1 treatment initiation?",
+                options: [
+                    "Framingham Heart Score",
+                    "PREVENT Equation",
+                    "CHA2DS2-VASc Score",
+                    "GRACE Risk Score"
+                ],
+                answer: 1,
+                prize: "₹40,000",
+                safe: false,
+                hint: "Developed by the AHA, this race-free calculator integrates cardiovascular, kidney, and metabolic (CKM) health.",
+                pearl: "The 2025 ACC/AHA guideline adopted the AHA PREVENT equations (threshold ≥7.5% 10-year total CVD risk) because it includes kidney function (eGFR), removes race as a biological proxy, and predicts heart failure alongside ASCVD.",
+                distractors: "Framingham is historical; CHA2DS2-VASc assesses stroke risk in atrial fibrillation; GRACE assesses acute coronary syndrome mortality."
+            },
+            {
+                q: "What is the primary cellular mechanism of action of Amlodipine in lowering systemic blood pressure?",
+                options: [
+                    "Selective blockade of vascular L-type voltage-gated calcium channels",
+                    "Direct stimulation of endothelial nitric oxide synthase",
+                    "Competitive antagonism of vascular alpha-1 adrenergic receptors",
+                    "Inhibition of Na+/K+/2Cl- cotransporter in the loop of Henle"
+                ],
+                answer: 0,
+                prize: "₹80,000",
+                safe: false,
+                hint: "Amlodipine is a dihydropyridine calcium channel blocker with high vascular selectivity.",
+                pearl: "Dihydropyridine CCBs (Amlodipine, Nifedipine) bind to L-type voltage-gated calcium channels on vascular smooth muscle cells, inhibiting Ca2+ influx, reducing myosin light-chain phosphorylation, and causing arterial vasodilation.",
+                distractors: "NO stimulation describes Nebivolol/Nitroprusside; alpha-1 antagonism describes Prazosin/Terazosin; NKCC2 inhibition describes Furosemide."
+            },
+            {
+                q: "Which membrane-bound metalloproteinase converts Angiotensin I into the potent vasoconstrictor Angiotensin II while simultaneously inactivating bradykinin?",
+                options: [
+                    "Renin",
+                    "Angiotensin-Converting Enzyme (ACE / Kininase II)",
+                    "Neprilysin",
+                    "Aldosterone Synthase"
+                ],
+                answer: 1,
+                prize: "₹1,60,000",
+                safe: false,
+                hint: "This enzyme is abundant on pulmonary vascular endothelium and is the target of Ramipril and Lisinopril.",
+                pearl: "Angiotensin-Converting Enzyme (ACE), also known as Kininase II, cleaves the decapeptide Angiotensin I into octapeptide Angiotensin II and degrades vasodilatory bradykinin into inactive fragments.",
+                distractors: "Renin cleaves angiotensinogen to Angiotensin I; Neprilysin degrades natriuretic peptides and bradykinin; Aldosterone synthase produces aldosterone in the adrenal cortex."
+            },
+            {
+                q: "PADAV 1 (₹3,20,000): Under the 2025 ACC/AHA Hypertension Guideline, what updated term replaced 'Hypertensive Urgency' for BP >180/120 mmHg WITHOUT acute target-organ damage?",
+                options: [
+                    "Malignant Hypertension",
+                    "Severe Hypertension",
+                    "Accelerated Pre-Eclampsia",
+                    "Refractory Vasospasm"
+                ],
+                answer: 1,
+                prize: "₹3,20,000",
+                safe: true,
+                hint: "The guideline retired 'urgency' to discourage aggressive IV drug use in asymptomatic patients.",
+                pearl: "The 2025 ACC/AHA guideline replaced 'Hypertensive Urgency' with 'Severe Hypertension' (BP >180/120 mmHg without acute organ damage) to emphasize restarting/titrating oral therapy outpatient rather than risking ischemic stroke with rapid IV lowering.",
+                distractors: "Malignant hypertension denotes severe BP WITH papilledema/retinopathy/organ injury (a hypertensive emergency); the other terms are non-guideline."
+            },
+
+            // ROUND 2: Q11 - Q20 (Pathophysiology, ADRs & Organ Damage - 45s Timer)
+            {
+                q: "What is the primary pathophysiological cause of the persistent, dry, hacking cough seen in 5–15% of patients taking Lisinopril or Enalapril?",
+                options: [
+                    "Bronchoconstriction caused by excess Angiotensin II",
+                    "Accumulation of bradykinin and substance P in the bronchial mucosa",
+                    "Direct beta-2 adrenergic receptor blockade in the lungs",
+                    "Pulmonary edema due to sodium retention"
+                ],
+                answer: 1,
+                prize: "₹6,40,000",
+                safe: false,
+                hint: "Switching the patient to an ARB like Losartan or Telmisartan resolves this side effect.",
+                pearl: "ACE inhibitors block Kininase II, preventing degradation of bradykinin and substance P. Their accumulation sensitizes airway C-fibers, triggering a dry cough (and rarely angioedema). ARBs do not inhibit ACE and avoid this effect.",
+                distractors: "ACE inhibitors lower (not raise) Angiotensin II; they have zero beta-receptor activity and promote natriuresis rather than fluid retention."
+            },
+            {
+                q: "Why do guidelines (including ACC/AHA and IGH-V) prefer thiazide-like diuretics such as Chlorthalidone over Hydrochlorothiazide (HCTZ)?",
+                options: [
+                    "Chlorthalidone does not cause hypokalemia or hyperuricemia",
+                    "Chlorthalidone has a much longer half-life (~40–60h) and superior 24-hour nighttime BP reduction",
+                    "HCTZ is contraindicated in all patients with normal renal function",
+                    "Chlorthalidone is a potassium-sparing diuretic"
+                ],
+                answer: 1,
+                prize: "₹12,50,000",
+                safe: false,
+                hint: "HCTZ has a short half-life of 6–12 hours, leaving patients unprotected during early morning BP surges.",
+                pearl: "Chlorthalidone has a terminal elimination half-life of 40–60 hours (due to red blood cell carbonic anhydrase binding), delivering superior 24-hour ABPM control and proven cardiovascular outcome benefits over standard-dose HCTZ.",
+                distractors: "Chlorthalidone actually causes slightly MORE hypokalemia/hyperuricemia than HCTZ; neither is potassium-sparing."
+            },
+            {
+                q: "Which antihypertensive drug class is strictly contraindicated in patients with bilateral renal artery stenosis due to risk of acute oliguric renal failure?",
+                options: [
+                    "Dihydropyridine Calcium Channel Blockers",
+                    "ACE Inhibitors and ARBs",
+                    "Cardioselective Beta-1 Blockers",
+                    "Central Alpha-2 Agonists"
+                ],
+                answer: 1,
+                prize: "₹25,00,000",
+                safe: false,
+                hint: "In severe bilateral renal hypoperfusion, Angiotensin II is essential to constrict the efferent arteriole and maintain GFR.",
+                pearl: "In bilateral renal artery stenosis, glomerular filtration pressure depends on Angiotensin II-mediated efferent arteriolar constriction. ACEi/ARBs dilate the efferent arteriole, causing intraglomerular pressure and GFR to plummet.",
+                distractors: "CCBs, beta-blockers, and central alpha-2 agonists do not selectively abolish efferent arteriolar tone."
+            },
+            {
+                q: "Under the 2025 ACC/AHA Hypertension Guideline, screening for which secondary cause of hypertension is now recommended for ALL adults with resistant hypertension—even if serum potassium is normal?",
+                options: [
+                    "Pheochromocytoma",
+                    "Primary Aldosteronism (via Aldosterone-to-Renin Ratio)",
+                    "Coarctation of the Aorta",
+                    "Cushing's Syndrome"
+                ],
+                answer: 1,
+                prize: "₹35,00,000",
+                safe: false,
+                hint: "More than 50% of patients with this adrenal disorder are normokalemic, yet they carry high cardiovascular risk.",
+                pearl: "Primary Aldosteronism accounts for ~15–20% of resistant hypertension and is frequently normokalemic. The 2025 ACC/AHA guideline recommends universal screening via plasma Aldosterone-to-Renin Ratio (ARR) in resistant HTN without requiring prior washout of most antihypertensives.",
+                distractors: "Pheochromocytoma, coarctation, and Cushing's are screened only when specific clinical signs/symptoms are present."
+            },
+            {
+                q: "Which beta-adrenergic blocker also possesses competitive alpha-1 adrenergic blocking activity, making it useful both intravenously in hypertensive emergencies and orally in pregnancy?",
+                options: [
+                    "Atenolol",
+                    "Metoprolol Succinate",
+                    "Labetalol",
+                    "Esmolol"
+                ],
+                answer: 2,
+                prize: "₹40,00,000",
+                safe: false,
+                hint: "It blocks alpha-1 and non-selective beta receptors in roughly a 1:3 (oral) to 1:7 (IV) ratio.",
+                pearl: "Labetalol (along with Carvedilol) provides combined alpha-1 vasodilation and beta blockade, lowering systemic vascular resistance without provoking reflex tachycardia. IV Labetalol is a mainstay in hypertensive emergencies and preeclampsia.",
+                distractors: "Atenolol, Metoprolol, and Esmolol are selective beta-1 blockers without alpha-1 vasodilatory properties."
+            },
+            {
+                q: "What is the exact hemodynamic mechanism behind dose-dependent peripheral pedal edema caused by Amlodipine or Nifedipine?",
+                options: [
+                    "Increased renal sodium and water retention via aldosterone",
+                    "Selective precapillary arteriolar dilation without proportional postcapillary venodilation",
+                    "Hypoalbuminemia caused by hepatic synthesis inhibition",
+                    "Direct lymphatic vessel obstruction in the lower extremities"
+                ],
+                answer: 1,
+                prize: "₹45,00,000",
+                safe: false,
+                hint: "Adding an ACE inhibitor or ARB resolves this edema by dilating the postcapillary venules.",
+                pearl: "Dihydropyridine CCBs selectively dilate precapillary arterioles while leaving postcapillary venules relatively constricted. This elevates intracapillary hydrostatic pressure, forcing fluid into the interstitial space (non-volume-overload edema).",
+                distractors: "CCB edema is NOT due to sodium/water retention (so loop diuretics work poorly) nor liver/lymphatic pathology."
+            },
+            {
+                q: "Why do all major hypertension guidelines strictly prohibit combining an ACE inhibitor with an ARB (dual RAAS blockade)?",
+                options: [
+                    "It causes severe hypertensive crisis via rebound renin surge",
+                    "It significantly increases hyperkalemia, hypotension, and acute kidney injury without added cardiovascular benefit",
+                    "The two drugs chemically chelate each other in the GI tract",
+                    "It induces severe bronchospasm and hypoglycemia"
+                ],
+                answer: 1,
+                prize: "₹50,00,000",
+                safe: false,
+                hint: "Landmark trials (ONTARGET, VA NEPHRON-D) proved harm without reducing mortality or strokes.",
+                pearl: "Dual RAAS inhibition (ACEi + ARB or + Aliskiren) provides no additional cardiovascular or renal protection over monotherapy while markedly increasing hyperkalemia, syncope/hypotension, and dialysis/AKI risk.",
+                distractors: "There is no GI chelation, rebound hypertensive surge, or direct hypoglycemic mechanism."
+            },
+            {
+                q: "Based on the PATHWAY-2 trial, which drug is the most effective fourth-line add-on pharmacotherapy for true resistant hypertension?",
+                options: [
+                    "Doxazosin",
+                    "Bisoprolol",
+                    "Spironolactone",
+                    "Clonidine"
+                ],
+                answer: 2,
+                prize: "₹60,00,000",
+                safe: false,
+                hint: "Resistant hypertension is largely driven by occult aldosterone excess and sodium retention.",
+                pearl: "In the landmark PATHWAY-2 trial, low-dose Spironolactone (25–50 mg/day), a mineralocorticoid receptor antagonist, proved vastly superior to Doxazosin, Bisoprolol, and placebo as 4th-line therapy in resistant hypertension (provided eGFR >45 and K+ <4.5 mmol/L).",
+                distractors: "Doxazosin (alpha-1 blocker) and Bisoprolol (beta-blocker) were significantly less effective than Spironolactone in PATHWAY-2."
+            },
+            {
+                q: "Which direct arterial vasodilator is metabolized by hepatic N-acetyltransferase, causes a drug-induced lupus-like syndrome in slow acetylators, and requires co-administration with a beta-blocker and diuretic?",
+                options: [
+                    "Minoxidil",
+                    "Hydralazine",
+                    "Sodium Nitroprusside",
+                    "Fenoldopam"
+                ],
+                answer: 1,
+                prize: "₹65,00,000",
+                safe: false,
+                hint: "Positive ANA antibodies and arthralgias develop especially at doses >200 mg/day.",
+                pearl: "Hydralazine undergoes polymorphic hepatic acetylation; slow acetylators accumulate the drug and develop drug-induced lupus erythematosus (DILE). Its pure arteriolar dilation triggers baroreceptor-mediated reflex tachycardia and sodium retention, necessitating a beta-blocker + diuretic.",
+                distractors: "Minoxidil causes hypertrichosis and pericardial effusion; Nitroprusside and Fenoldopam are short-acting IV agents."
+            },
+            {
+                q: "PADAV 2 (₹70,00,000): In a patient with hypertension, Type 2 Diabetes, and moderately increased albuminuria (UACR ≥30 mg/g), which drug class is first-line to slow CKD progression?",
+                options: [
+                    "ACE Inhibitor or ARB",
+                    "Loop Diuretic",
+                    "Alpha-1 Adrenergic Blocker",
+                    "Non-selective Beta Blocker"
+                ],
+                answer: 0,
+                prize: "₹70,00,000",
+                safe: true,
+                hint: "Lowering intraglomerular capillary pressure reduces proteinuria and podocyte injury.",
+                pearl: "ACE inhibitors or ARBs are first-line in diabetic and non-diabetic proteinuric CKD because efferent arteriolar dilation reduces intraglomerular hypertension and albuminuria independently of systemic BP reduction.",
+                distractors: "Loop diuretics manage volume overload but lack antiproteinuric renoprotection; alpha-1 and beta-blockers do not reduce intraglomerular pressure."
+            },
+
+            // ROUND 3: Q21 - Q30 (Clinical Pharmacology & Emergencies - No Timer)
+            {
+                q: "Which three oral antihypertensive medications are universally recommended as safe, preferred first-line options during pregnancy?",
+                options: [
+                    "Lisinopril, Losartan, and Aliskiren",
+                    "Labetalol, Nifedipine Extended-Release, and Methyldopa",
+                    "Atenolol, Chlorthalidone, and Spironolactone",
+                    "Ramipril, Amlodipine, and Hydrochlorothiazide"
+                ],
+                answer: 1,
+                prize: "₹75,00,000",
+                safe: false,
+                hint: "All RAAS blockers are strictly teratogenic (fetotoxic) in pregnancy.",
+                pearl: "Labetalol, Nifedipine ER, and Methyldopa are the three preferred oral antihypertensives in pregnancy. ACEi, ARBs, and Aliskiren cause fetal renal dysgenesis and oligohydramnios; Atenolol is linked to fetal growth restriction.",
+                distractors: "Options A and D contain teratogenic ACEi/ARBs; Option C contains Atenolol (IUGR risk) and Spironolactone (anti-androgenic fetal risk)."
+            },
+            {
+                q: "When transitioning a patient with hypertension and HFrEF from an ACE inhibitor (e.g., Enalapril) to Sacubitril/Valsartan (ARNI), what mandatory minimum washout period must be observed?",
+                options: [
+                    "12 hours",
+                    "24 hours",
+                    "36 hours",
+                    "7 days"
+                ],
+                answer: 2,
+                prize: "₹85,00,000",
+                safe: false,
+                hint: "Both ACE and Neprilysin degrade bradykinin; overlapping them risks life-threatening airway swelling.",
+                pearl: "A strict 36-hour washout period is mandatory when switching between an ACE inhibitor and Sacubitril/Valsartan because simultaneous inhibition of ACE and Neprilysin causes synergistic bradykinin accumulation and severe angioedema. (No washout is needed when switching from an ARB).",
+                distractors: "12h and 24h leave active ACE inhibition present; 7 days needlessly leaves a heart failure patient unprotected."
+            },
+            {
+                q: "Which centrally acting alpha-2 adrenergic receptor agonist reduces sympathetic outflow from the brainstem, causes prominent xerostomia/sedation, and triggers severe rebound hypertensive crisis upon abrupt discontinuation?",
+                options: [
+                    "Prazosin",
+                    "Clonidine",
+                    "Nebivolol",
+                    "Isosorbide Mononitrate"
+                ],
+                answer: 1,
+                prize: "₹1 Crore",
+                safe: false,
+                hint: "Available as an oral tablet and a 7-day transdermal patch; must be tapered over 2–4 days.",
+                pearl: "Clonidine stimulates presynaptic alpha-2 autoreceptors in the rostral ventrolateral medulla, inhibiting norepinephrine release. Abrupt cessation causes massive catecholamine surge and rebound hypertension (especially dangerous if the patient is also on a beta-blocker).",
+                distractors: "Prazosin is a peripheral alpha-1 blocker (first-dose syncope); Nebivolol is a beta-1 blocker; Isosorbide is a nitric oxide donor."
+            },
+            {
+                q: "How does Aliskiren differ mechanistically from both Lisinopril and Losartan in modulating the Renin-Angiotensin-Aldosterone System?",
+                options: [
+                    "It directly inhibits the enzyme Renin, reducing plasma renin activity and blocking conversion of angiotensinogen to Angiotensin I",
+                    "It selectively blocks AT2 receptors while stimulating AT1 receptors",
+                    "It inhibits aldosterone binding in the cortical collecting duct",
+                    "It accelerates hepatic degradation of Angiotensin II"
+                ],
+                answer: 0,
+                prize: "₹1.5 Crore",
+                safe: false,
+                hint: "It acts at the very first, rate-limiting step of the RAAS cascade.",
+                pearl: "Aliskiren is the only clinically approved Direct Renin Inhibitor (DRI). Unlike ACEi and ARBs—which cause a reactive rise in plasma renin activity (PRA)—Aliskiren binds to renin's active site and decreases PRA, blocking Angiotensin I formation.",
+                distractors: "AT1 stimulation would raise BP; aldosterone blockade describes Spironolactone/Eplerenone; Option D is fictitious."
+            },
+            {
+                q: "In a patient presenting with a Hypertensive Emergency complicated by Acute Aortic Dissection, what is the immediate hemodynamic target and optimal IV drug sequence?",
+                options: [
+                    "Lower SBP by 25% over 24 hours using oral Amlodipine",
+                    "Rapidly reduce SBP to <120 mmHg and heart rate to <60 bpm within 20 minutes using IV Esmolol followed by a vasodilator",
+                    "Infuse IV Hydralazine monotherapy first to rapidly drop diastolic pressure",
+                    "Administer sublingual Nifedipine to lower MAP by 50% in 5 minutes"
+                ],
+                answer: 1,
+                prize: "₹2 Crore",
+                safe: false,
+                hint: "You must blunt left ventricular ejection velocity (dP/dt) BEFORE giving a vasodilator, or reflex tachycardia will tear the dissection further.",
+                pearl: "Acute aortic dissection is the one hypertensive emergency requiring immediate aggressive lowering: target SBP <120 mmHg and HR <60 bpm within 20 minutes. IV beta-blockade (Esmolol or Labetalol) MUST precede vasodilators (Nicardipine/Nitroprusside) to prevent reflex tachycardia and aortic shear stress (dP/dt).",
+                distractors: "Slow 24h lowering is fatal in dissection; IV Hydralazine alone triggers lethal reflex tachycardia; sublingual Nifedipine is contraindicated due to unpredictable ischemia."
+            },
+            {
+                q: "Contrary to traditional teaching that thiazides lose efficacy in advanced CKD, which thiazide-like diuretic was proven in the CLICK randomized trial to significantly lower BP even in Stage 4 CKD (eGFR 15–29 mL/min/1.73m²)?",
+                options: [
+                    "Hydrochlorothiazide",
+                    "Chlorthalidone",
+                    "Triamterene",
+                    "Amiloride"
+                ],
+                answer: 1,
+                prize: "₹3 Crore",
+                safe: false,
+                hint: "The 2021 CLICK trial (Chlorthalidone in Chronic Kidney Disease) changed nephrology and cardiology practice.",
+                pearl: "The landmark CLICK trial demonstrated that Chlorthalidone (starting at 12.5 mg daily) reduced 24-hour ambulatory SBP by ~10.5 mmHg in patients with poorly controlled hypertension and Stage 4 CKD (eGFR <30), though close monitoring of eGFR, potassium, and volume status is essential.",
+                distractors: "Standard-dose HCTZ has weak efficacy at eGFR <30; Triamterene and Amiloride carry high hyperkalemia risk in Stage 4 CKD."
+            },
+            {
+                q: "A 72-year-old patient with hypertension and atrial fibrillation takes Digoxin and high-dose Hydrochlorothiazide. What severe pharmacokinetic/pharmacodynamic interaction occurs if HCTZ induces hypokalemia?",
+                options: [
+                    "Hypokalemia enhances Digoxin binding to cardiac Na+/K+-ATPase, precipitating life-threatening Digoxin toxicity and arrhythmias",
+                    "Hypokalemia accelerates renal clearance of Digoxin, causing loss of rate control",
+                    "Digoxin blocks thiazide secretion in the proximal tubule, causing diuretic resistance",
+                    "Hypokalemia converts Digoxin into an inactive metabolite"
+                ],
+                answer: 0,
+                prize: "₹4 Crore",
+                safe: false,
+                hint: "Potassium and Digoxin compete for the exact same binding site on the myocardial sodium-potassium pump.",
+                pearl: "Digoxin and extracellular K+ compete for binding to the alpha-subunit of myocardial Na+/K+-ATPase. Thiazide- or loop-diuretic-induced hypokalemia increases Digoxin affinity for the pump, precipitating fatal ventricular arrhythmias, AV block, and xanthopsia even at therapeutic serum Digoxin levels.",
+                distractors: "Hypokalemia increases (not decreases) Digoxin toxicity; Digoxin does not cause thiazide resistance or metabolic inactivation."
+            },
+            {
+                q: "Sodium Nitroprusside releases nitric oxide directly to dilate both arterioles and venules. Why does prolonged high-dose infusion (>2 mcg/kg/min) pose a risk of cyanide and thiocyanate toxicity?",
+                options: [
+                    "Each nitroprusside molecule contains 5 cyanide ions, which require hepatic rhodanese and thiosulfate to convert into renally cleared thiocyanate",
+                    "Nitroprusside inhibits mitochondrial cytochrome P450 3A4 in skeletal muscle",
+                    "It chelates serum calcium and magnesium, causing metabolic alkalosis",
+                    "It undergoes pulmonary oxidation into carbon monoxide"
+                ],
+                answer: 0,
+                prize: "₹5 Crore",
+                safe: false,
+                hint: "Patients with renal impairment accumulate thiocyanate, while thiosulfate depletion causes lactic acidosis from cyanide.",
+                pearl: "Sodium nitroprusside [Fe(CN)5NO]2- releases 5 cyanide (CN-) ions per molecule upon reacting with oxyhemoglobin. Hepatic rhodanese converts CN- (using thiosulfate) into thiocyanate, which is excreted by the kidneys. Excess CN- inhibits cytochrome c oxidase (causing lactic acidosis), while thiocyanate accumulates in CKD.",
+                distractors: "Options B, C, and D do not reflect the coordination chemistry or toxicology of nitroprusside."
+            },
+            {
+                q: "In patients with resistant hypertension despite maximally tolerated 3-drug therapy (RAAS blocker + CCB + thiazide-like diuretic), which catheter-based interventional procedure received a new Class 2b recommendation in the 2025 ACC/AHA Hypertension Guideline?",
+                options: [
+                    "Percutaneous Coronary Angioplasty",
+                    "Renal Denervation (RDN)",
+                    "Carotid Endarterectomy",
+                    "Transcatheter Aortic Valve Replacement"
+                ],
+                answer: 1,
+                prize: "₹6 Crore",
+                safe: false,
+                hint: "This catheter procedure uses radiofrequency or ultrasound energy to ablate sympathetic nerves running along the renal arteries.",
+                pearl: "Following FDA approval of ultrasound and radiofrequency systems, the 2025 ACC/AHA Hypertension Guideline newly endorsed Renal Denervation (RDN) as an adjunct option for carefully selected patients with resistant hypertension after multidisciplinary shared decision-making.",
+                distractors: "PCI treats coronary stenosis; carotid endarterectomy treats carotid plaque; TAVR treats aortic stenosis."
+            },
+            {
+                q: "JACKPOT QUESTION (₹7 Crore): A 58-year-old male well-controlled on Ramipril, Amlodipine, and Chlorthalidone starts Celecoxib for osteoarthritis. Within 10 days, his BP jumps to 164/98 mmHg and serum creatinine rises by 45%. What is the exact mechanism of this 'Triple Whammy' interaction?",
+                options: [
+                    "Celecoxib induces CYP3A4 metabolism of Amlodipine and Ramipril",
+                    "COX-2 inhibition blocks renal vasodilatory prostaglandins, constricting the afferent arteriole while Ramipril dilates the efferent arteriole—crashing GFR and blunting diuretic natriuresis",
+                    "Celecoxib directly agonizes vascular Angiotensin II Type-1 receptors",
+                    "Celecoxib blocks gastrointestinal absorption of Chlorthalidone via P-glycoprotein"
+                ],
+                answer: 1,
+                prize: "₹7 Crore",
+                safe: true,
+                hint: "Look at the renal glomerulus: afferent constriction (NSAID) + efferent dilation (ACEi) + volume depletion (Diuretic).",
+                pearl: "This classic 'Triple Whammy' (ACEi/ARB + Diuretic + NSAID/COX-2 inhibitor) causes dual hemodynamic injury: NSAIDs inhibit prostaglandin-mediated afferent arteriolar dilation, while Ramipril dilates the efferent arteriole—collapsing intraglomerular filtration pressure (AKI) and blunting prostaglandin-dependent natriuresis.",
+                distractors: "Ramipril is not metabolized by CYP3A4; Celecoxib has no AT1 receptor agonist activity or P-gp absorption blockade."
+            }
+        ];
+
+        // =========================================================================
+        // 2. GAME STATE & CONFIGURATION
+        // =========================================================================
+        let currentIdx = 0;
+        let isLocked = false;
+        let isMuted = false;
+        let timerInterval = null;
+        let timeLeft = 30;
+        let maxTime = 30;
+        let lastWasCorrect = false;
+        let lifelines = {
+            fiftyFifty: false,
+            poll: false,
+            pharmd: false
+        };
+
+        // =========================================================================
+        // 3. WEB AUDIO API SYNTHESIZER (ZERO EXTERNAL FILES REQUIRED)
+        // =========================================================================
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, gainVal = 0.15, delay = 0) {
+            if (isMuted) return;
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+                gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(gainVal, audioCtx.currentTime + delay + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration + 0.02);
+            } catch (e) {
+                // Audio context blocked before interaction
+            }
+        }
+
+        const SFX = {
+            start: () => {
+                // Dramatic KBC-inspired ascending fifths
+                playTone(220, 'triangle', 0.4, 0.2, 0.0);
+                playTone(330, 'triangle', 0.4, 0.2, 0.15);
+                playTone(440, 'triangle', 0.5, 0.22, 0.30);
+                playTone(659.25, 'sawtooth', 0.9, 0.14, 0.45);
+            },
+            tick: (urgent = false) => {
+                playTone(urgent ? 880 : 520, 'sine', 0.08, urgent ? 0.12 : 0.06, 0);
+            },
+            lock: () => {
+                // "Lock Kiya Jaye" dramatic tension chord
+                playTone(196, 'sawtooth', 0.8, 0.12, 0);
+                playTone(293.66, 'triangle', 0.8, 0.14, 0.05);
+                playTone(392, 'sine', 0.9, 0.15, 0.1);
+            },
+            correct: () => {
+                // Triumphant brass-like major fanfare
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, i) => {
+                    playTone(n, 'triangle', 0.55, 0.2, i * 0.11);
+                    playTone(n * 0.5, 'sawtooth', 0.55, 0.08, i * 0.11);
+                });
+            },
+            wrong: () => {
+                // Dramatic low suspense drop
+                playTone(164.81, 'sawtooth', 0.5, 0.18, 0);
+                playTone(130.81, 'sawtooth', 0.9, 0.2, 0.25);
+            },
+            lifeline: () => {
+                playTone(587.33, 'sine', 0.2, 0.15, 0);
+                playTone(880, 'sine', 0.35, 0.15, 0.12);
+            }
+        };
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('sound-icon').textContent = isMuted ? '🔇' : '🔊';
+            document.getElementById('sound-label').textContent = isMuted ? 'Muted' : 'Sound ON';
+        }
+
+        // =========================================================================
+        // 4. INITIALIZATION & LADDER RENDERING
+        // =========================================================================
+        function initUI() {
+            const ladderEl = document.getElementById('money-ladder');
+            const jumpSelect = document.getElementById('jump-select');
+            ladderEl.innerHTML = '';
+            jumpSelect.innerHTML = '';
+
+            // Populate Jump Selector (Q1 to Q30)
+            QUESTIONS.forEach((item, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = `Q${idx + 1} (${item.prize})`;
+                jumpSelect.appendChild(opt);
+            });
+
+            // Populate Money Ladder from Q30 down to Q1
+            for (let i = QUESTIONS.length - 1; i >= 0; i--) {
+                const item = QUESTIONS[i];
+                const rung = document.createElement('div');
+                rung.id = `rung-${i}`;
+                rung.onclick = () => jumpToQuestion(i);
+                rung.className = `flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition border ${
+                    item.safe
+                        ? 'border-amber-400/50 bg-amber-500/10 text-amber-300'
+                        : 'border-transparent text-slate-300 hover:bg-indigo-900/40'
+                }`;
+
+                rung.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 text-right ${item.safe ? 'text-amber-300' : 'text-slate-400'}">${i + 1}</span>
+                        <span class="text-[10px] ${item.safe ? 'text-amber-400' : 'text-indigo-400'}">◆</span>
+                        <span>${item.prize}</span>
+                    </div>
+                    ${item.safe ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 uppercase">Padav</span>' : ''}
+                `;
+                ladderEl.appendChild(rung);
+            }
+        }
+
+        function startGame() {
+            ensureAudio();
+            SFX.start();
+            document.getElementById('start-overlay').classList.add('hidden');
+            currentIdx = 0;
+            resetLifelines();
+            loadQuestion(0);
+        }
+
+        function resetGame() {
+            closeAllModals();
+            currentIdx = 0;
+            resetLifelines();
+            SFX.start();
+            loadQuestion(0);
+        }
+
+        function resetLifelines() {
+            lifelines = { fiftyFifty: false, poll: false, pharmd: false };
+            ['lifeline-5050', 'lifeline-poll', 'lifeline-pharmd'].forEach(id => {
+                const btn = document.getElementById(id);
+                btn.disabled = false;
+                btn.classList.remove('lifeline-used');
+            });
+        }
+
+        // =========================================================================
+        // 5. QUESTION LOADING & TIMER ENGINE
+        // =========================================================================
+        function getGuaranteedWinnings(completedIndex) {
+            // completedIndex is the last correctly answered question index (0-based)
+            if (completedIndex < 0) return "₹0";
+            for (let i = completedIndex; i >= 0; i--) {
+                if (QUESTIONS[i].safe) return QUESTIONS[i].prize;
+            }
+            return "₹0";
+        }
+
+        function loadQuestion(index) {
+            clearInterval(timerInterval);
+            currentIdx = index;
+            isLocked = false;
+
+            const qObj = QUESTIONS[index];
+            document.getElementById('jump-select').value = index;
+            document.getElementById('q-counter').textContent = `${index + 1} / ${QUESTIONS.length}`;
+            document.getElementById('q-prize').textContent = qObj.prize;
+            document.getElementById('question-text').textContent = qObj.q;
+            document.getElementById('guaranteed-prize').textContent = getGuaranteedWinnings(index - 1);
+
+            // Padav Badge
+            const padavBadge = document.getElementById('padav-badge');
+            if (qObj.safe) {
+                padavBadge.classList.remove('hidden');
+            } else {
+                padavBadge.classList.add('hidden');
+            }
+
+            // Round Indicator & Timer Rules
+            const roundSubtitle = document.getElementById('round-subtitle');
+            if (index < 10) {
+                roundSubtitle.textContent = "Round 1: Foundations, Measurement & Guidelines (30s Timer)";
+                maxTime = 30;
+            } else if (index < 20) {
+                roundSubtitle.textContent = "Round 2: Pathophysiology, ADRs & Organ Damage (45s Timer)";
+                maxTime = 45;
+            } else {
+                roundSubtitle.textContent = "Round 3: Clinical Pharmacology & Emergencies (Unlimited Time)";
+                maxTime = 0; // No timer
+            }
+
+            // Render Options & Reset States
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`opt-btn-${i}`);
+                const txt = document.getElementById(`opt-text-${i}`);
+                btn.disabled = false;
+                btn.className = "option-btn w-full text-left cursor-pointer focus:outline-none";
+                txt.textContent = qObj.options[i];
+            }
+
+            document.getElementById('status-text').textContent = "Select an option to lock your answer";
+            document.getElementById('status-text').className = "text-xs sm:text-sm font-bold tracking-widest uppercase text-amber-300/90";
+
+            updateLadderHighlight();
+            startTimer(maxTime);
+        }
+
+        function updateLadderHighlight() {
+            for (let i = 0; i < QUESTIONS.length; i++) {
+                const rung = document.getElementById(`rung-${i}`);
+                const item = QUESTIONS[i];
+                if (i === currentIdx) {
+                    rung.className = "flex items-center justify-between px-3 py-2 rounded-lg text-xs font-extrabold cursor-pointer bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 shadow-[0_0_15px_rgba(245,185,66,0.6)] scale-[1.02]";
+                    rung.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else if (i < currentIdx) {
+                    rung.className = "flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-emerald-950/50 text-emerald-400 border border-emerald-500/20";
+                } else {
+                    rung.className = `flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition border ${
+                        item.safe
+                            ? 'border-amber-400/50 bg-amber-500/10 text-amber-300'
+                            : 'border-transparent text-slate-300 hover:bg-indigo-900/40'
+                    }`;
+                }
+            }
+        }
+
+        function startTimer(seconds) {
+            const ring = document.getElementById('timer-ring');
+            const text = document.getElementById('timer-text');
+            const circumference = 213.6;
+
+            if (seconds === 0) {
+                ring.style.strokeDashoffset = 0;
+                ring.style.stroke = "#38bdf8";
+                text.textContent = "∞";
+                return;
+            }
+
+            timeLeft = seconds;
+            text.textContent = timeLeft;
+            ring.style.stroke = "#f5b942";
+            ring.style.strokeDashoffset = 0;
+
+            timerInterval = setInterval(() => {
+                if (isLocked) {
+                    clearInterval(timerInterval);
+                    return;
+                }
+                timeLeft--;
+                text.textContent = timeLeft;
+                const offset = circumference - (timeLeft / seconds) * circumference;
+                ring.style.strokeDashoffset = offset;
+
+                if (timeLeft <= 10 && timeLeft > 0) {
+                    ring.style.stroke = "#ef4444";
+                    SFX.tick(true);
+                } else if (timeLeft > 10) {
+                    SFX.tick(false);
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeUp();
+                }
+            }, 1000);
+        }
+
+        function handleTimeUp() {
+            isLocked = true;
+            SFX.wrong();
+            const qObj = QUESTIONS[currentIdx];
+            disableAllOptions();
+            document.getElementById(`opt-btn-${qObj.answer}`).classList.add('state-correct');
+            document.getElementById('status-text').textContent = "TIME'S UP! SAMAY SAMAPT!";
+            document.getElementById('status-text').className = "text-xs sm:text-sm font-extrabold tracking-widest uppercase text-rose-400";
+            lastWasCorrect = false;
+            setTimeout(() => openPearlModal(false), 1200);
+        }
+
+        // =========================================================================
+        // 6. "LOCK KIYA JAYE" ANSWER SELECTION FLOW
+        // =========================================================================
+        function selectOption(chosenIdx) {
+            if (isLocked) return;
+            isLocked = true;
+            clearInterval(timerInterval);
+            disableAllOptions();
+
+            const chosenBtn = document.getElementById(`opt-btn-${chosenIdx}`);
+            chosenBtn.classList.add('state-locked');
+
+            const statusText = document.getElementById('status-text');
+            statusText.textContent = `OPTION ${['A','B','C','D'][chosenIdx]} LOCK KIYA JAYE...`;
+            statusText.className = "text-xs sm:text-sm font-extrabold tracking-widest uppercase text-orange-400 animate-pulse";
+            SFX.lock();
+
+            const qObj = QUESTIONS[currentIdx];
+
+            // Dramatic 1.5-second suspense pause before reveal
+            setTimeout(() => {
+                chosenBtn.classList.remove('state-locked');
+                statusText.classList.remove('animate-pulse');
+
+                if (chosenIdx === qObj.answer) {
+                    chosenBtn.classList.add('state-correct');
+                    statusText.textContent = `SAHI JAWAB! YOU WON ${qObj.prize}!`;
+                    statusText.className = "text-xs sm:text-sm font-extrabold tracking-widest uppercase text-emerald-400";
+                    SFX.correct();
+                    lastWasCorrect = true;
+                    document.getElementById('guaranteed-prize').textContent = getGuaranteedWinnings(currentIdx);
+                } else {
+                    chosenBtn.classList.add('state-wrong');
+                    document.getElementById(`opt-btn-${qObj.answer}`).classList.add('state-correct');
+                    statusText.textContent = `GALAT JAWAB! CORRECT OPTION: ${['A','B','C','D'][qObj.answer]}`;
+                    statusText.className = "text-xs sm:text-sm font-extrabold tracking-widest uppercase text-rose-400";
+                    SFX.wrong();
+                    lastWasCorrect = false;
+                }
+
+                // Automatically launch Clinical Pearl modal for presenter teaching
+                setTimeout(() => openPearlModal(false), 1100);
+            }, 1500);
+        }
+
+        function disableAllOptions() {
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`opt-btn-${i}`).disabled = true;
+            }
+        }
+
+        // =========================================================================
+        // 7. LIFELINES: 50:50, CLASS POLL, ASK A SENIOR PHARMD
+        // =========================================================================
+        function useFiftyFifty() {
+            if (lifelines.fiftyFifty || isLocked) return;
+            lifelines.fiftyFifty = true;
+            const btn = document.getElementById('lifeline-5050');
+            btn.disabled = true;
+            btn.classList.add('lifeline-used');
+            SFX.lifeline();
+
+            const correct = QUESTIONS[currentIdx].answer;
+            const wrongIndices = [0, 1, 2, 3].filter(i => i !== correct);
+            // Randomly pick 2 wrong options to eliminate
+            wrongIndices.sort(() => Math.random() - 0.5);
+            const toRemove = wrongIndices.slice(0, 2);
+
+            toRemove.forEach(idx => {
+                const optBtn = document.getElementById(`opt-btn-${idx}`);
+                optBtn.disabled = true;
+                optBtn.classList.add('state-eliminated');
+            });
+        }
+
+        function useAudiencePoll() {
+            if (lifelines.poll || isLocked) return;
+            lifelines.poll = true;
+            const btn = document.getElementById('lifeline-poll');
+            btn.disabled = true;
+            btn.classList.add('lifeline-used');
+            SFX.lifeline();
+
+            const correct = QUESTIONS[currentIdx].answer;
+            // Generate realistic audience distribution weighted toward correct answer
+            let remaining = 100;
+            const correctPct = Math.floor(Math.random() * 22) + 56; // 56% to 77%
+            remaining -= correctPct;
+
+            const pcts = [0, 0, 0, 0];
+            pcts[correct] = correctPct;
+
+            const others = [0, 1, 2, 3].filter(i => i !== correct);
+            others.forEach((idx, pos) => {
+                if (document.getElementById(`opt-btn-${idx}`).classList.contains('state-eliminated')) {
+                    pcts[idx] = 0;
+                } else if (pos === others.length - 1) {
+                    pcts[idx] = remaining;
+                } else {
+                    const share = Math.floor(Math.random() * (remaining + 1));
+                    pcts[idx] = share;
+                    remaining -= share;
+                }
+            });
+
+            // Fix rounding remainder if last option was eliminated
+            const sum = pcts.reduce((a, b) => a + b, 0);
+            if (sum < 100) pcts[correct] += (100 - sum);
+
+            const modal = document.getElementById('poll-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            setTimeout(() => {
+                for (let i = 0; i < 4; i++) {
+                    document.getElementById(`poll-pct-${i}`).textContent = `${pcts[i]}%`;
+                    document.getElementById(`poll-bar-${i}`).style.height = `${Math.max(pcts[i], 3)}%`;
+                }
+            }, 100);
+        }
+
+        function useAskPharmD() {
+            if (lifelines.pharmd || isLocked) return;
+            lifelines.pharmd = true;
+            const btn = document.getElementById('lifeline-pharmd');
+            btn.disabled = true;
+            btn.classList.add('lifeline-used');
+            SFX.lifeline();
+
+            document.getElementById('pharmd-hint-text').textContent = QUESTIONS[currentIdx].hint;
+            const modal = document.getElementById('pharmd-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // =========================================================================
+        // 8. CLINICAL PEARL MODAL & PROGRESSION CONTROLS
+        // =========================================================================
+        function openPearlModal(isPreviewOnly = false) {
+            const qObj = QUESTIONS[currentIdx];
+            const badge = document.getElementById('pearl-status-badge');
+            const actionBtn = document.getElementById('pearl-action-btn');
+            const winningsNote = document.getElementById('pearl-winnings-note');
+
+            document.getElementById('pearl-q-tag').textContent = `Q${currentIdx + 1} • ${qObj.prize}`;
+            document.getElementById('pearl-correct-answer').textContent =
+                `${['A', 'B', 'C', 'D'][qObj.answer]}: ${qObj.options[qObj.answer]}`;
+            document.getElementById('pearl-explanation').textContent = qObj.pearl;
+            document.getElementById('pearl-distractors').textContent = qObj.distractors;
+
+            if (isPreviewOnly) {
+                badge.textContent = "HOST PREVIEW NOTE";
+                badge.className = "px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400";
+                winningsNote.textContent = "Presenter Reference Mode";
+                actionBtn.textContent = "Resume Question";
+                actionBtn.onclick = () => closeModal('pearl-modal');
+            } else if (lastWasCorrect) {
+                badge.textContent = "SAHI JAWAB! CORRECT";
+                badge.className = "px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400";
+                winningsNote.textContent = `Prize Won: ${qObj.prize}`;
+
+                if (currentIdx === QUESTIONS.length - 1) {
+                    actionBtn.textContent = "Claim ₹7 Crore Grand Prize 🏆";
+                    actionBtn.onclick = () => showGameOver(true, QUESTIONS[currentIdx].prize);
+                } else {
+                    actionBtn.textContent = `Next Question (Q${currentIdx + 2}) →`;
+                    actionBtn.onclick = () => {
+                        closeModal('pearl-modal');
+                        loadQuestion(currentIdx + 1);
+                    };
+                }
+            } else {
+                const fallbackPrize = getGuaranteedWinnings(currentIdx - 1);
+                badge.textContent = "GAME OVER • INCORRECT";
+                badge.className = "px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-400";
+                winningsNote.textContent = `Padav Take-Home Prize: ${fallbackPrize}`;
+                actionBtn.textContent = "View Final Cheque";
+                actionBtn.onclick = () => showGameOver(false, fallbackPrize);
+            }
+
+            const modal = document.getElementById('pearl-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function quitGame() {
+            clearInterval(timerInterval);
+            const currentPrize = currentIdx === 0 ? "₹0" : QUESTIONS[currentIdx - 1].prize;
+            showGameOver(false, currentPrize, true);
+        }
+
+        function showGameOver(wonAll, finalAmount, didQuit = false) {
+            closeAllModals();
+            const titleEl = document.getElementById('end-title');
+            const subEl = document.getElementById('end-subtitle');
+            const iconEl = document.getElementById('end-icon');
+
+            if (wonAll) {
+                iconEl.textContent = "👑";
+                titleEl.textContent = "7 CRORE! MAHA-CROREPATI!";
+                subEl.textContent = "Extraordinary clinical pharmacy mastery across all 30 hypertension questions!";
+                SFX.correct();
+            } else if (didQuit) {
+                iconEl.textContent = "🤝";
+                titleEl.textContent = "SMART DECISION TO WALK AWAY!";
+                subEl.textContent = `You exited safely at Question ${currentIdx + 1} with your accumulated winnings.`;
+            } else {
+                iconEl.textContent = "🎓";
+                titleEl.textContent = "GREAT CLINICAL EFFORT!";
+                subEl.textContent = `You reached Question ${currentIdx + 1} and take home your guaranteed Padav winnings.`;
+            }
+
+            document.getElementById('final-cheque-amount').textContent = finalAmount;
+            const modal = document.getElementById('gameover-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function jumpToQuestion(idxStr) {
+            const idx = parseInt(idxStr, 10);
+            if (!isNaN(idx) && idx >= 0 && idx < QUESTIONS.length) {
+                closeAllModals();
+                loadQuestion(idx);
+            }
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function closeAllModals() {
+            ['pearl-modal', 'poll-modal', 'pharmd-modal', 'gameover-modal'].forEach(closeModal);
+        }
+
+        // =========================================================================
+        // 9. EXPORT STUDY GUIDE HANDOUT FOR AUDIENCE / CLASSMATES
+        // =========================================================================
+        function exportStudyGuide() {
+            let content = "KBC: HYPERTENSION EDITION (PHARMACY SPECIAL) - 30-QUESTION CLINICAL HANDOUT\n";
+            content += "Aligned with 2025 ACC/AHA & Indian Guidelines on Hypertension-V (IGH-V)\n";
+            content += "==========================================================================\n\n";
+
+            QUESTIONS.forEach((item, idx) => {
+                content += `Q${idx + 1} [${item.prize}]${item.safe ? ' [SAFE HAVEN / PADAV]' : ''}: ${item.q}\n`;
+                item.options.forEach((opt, oIdx) => {
+                    const marker = oIdx === item.answer ? " [CORRECT]" : "";
+                    content += `   ${['A', 'B', 'C', 'D'][oIdx]}. ${opt}${marker}\n`;
+                });
+                content += `   Clinical Pearl: ${item.pearl}\n\n`;
+            });
+
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'KBC_Hypertension_Pharmacy_30Q_Handout.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Initialize ladder on page load
+        window.addEventListener('DOMContentLoaded', initUI);
+    </script>
+</body>
+</html>
